@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brew & Bean Coffee Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom styles for enhanced visuals */
+        .coffee-gradient {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #CD853F 100%);
+        }
+        .hero-slide {
+            transition: opacity 0.8s ease-in-out;
+        }
+        .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .modal.hidden {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+        .modal:not(.hidden) {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-amber-50">
+    <!-- Navigation Bar -->
+    <nav class="coffee-gradient text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-mug-hot text-2xl"></i>
+                <span class="text-xl font-bold">Siem Reap Coffe</span>
+            </div>
+            
+            <div class="hidden md:flex space-x-8">
+                <a href="#" class="hover:text-amber-200 transition">Home</a>
+                <a href="#products" class="hover:text-amber-200 transition">Products</a>
+                <a href="#about" class="hover:text-amber-200 transition">About</a>
+                <a href="#contact" class="hover:text-amber-200 transition">Contact</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <button id="cartButton" class="relative">
+                    <i class="fas fa-shopping-cart text-xl"></i>
+                    <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs">0</span>
+                </button>
+                <button class="md:hidden" id="mobileMenuButton">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="md:hidden bg-amber-800 px-4 py-2 hidden">
+            <a href="#" class="block py-2 hover:text-amber-200">Home</a>
+            <a href="#products" class="block py-2 hover:text-amber-200">Products</a>
+            <a href="#about" class="block py-2 hover:text-amber-200">About</a>
+            <a href="#contact" class="block py-2 hover:text-amber-200">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero Slideshow -->
+    <section class="relative h-96 overflow-hidden">
+        <div class="hero-slide absolute inset-0 w-full h-full bg-cover bg-center flex items-center justify-center" style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')">
+            <div class="text-center text-white bg-black bg-opacity-40 p-8 rounded-lg">
+                <h1 class="text-4xl font-bold mb-4">Artisanal Coffee Experience</h1>
+                <p class="text-xl">Discover our handcrafted beverages made with premium beans</p>
+                <button class="mt-6 bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-full font-semibold transition">Explore Menu</button>
+            </div>
+        </div>
+        <div class="hero-slide absolute inset-0 w-full h-full bg-cover bg-center flex items-center justify-center hidden" style="background-image: url('https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')">
+            <div class="text-center text-white bg-black bg-opacity-40 p-8 rounded-lg">
+                <h1 class="text-4xl font-bold mb-4">Seasonal Specials</h1>
+                <p class="text-xl">Try our limited edition drinks crafted for the season</p>
+                <button class="mt-6 bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-full font-semibold transition">View Specials</button>
+            </div>
+        </div>
+        <div class="hero-slide absolute inset-0 w-full h-full bg-cover bg-center flex items-center justify-center hidden" style="background-image: url('https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')">
+            <div class="text-center text-white bg-black bg-opacity-40 p-8 rounded-lg">
+                <h1 class="text-4xl font-bold mb-4">Cozy Atmosphere</h1>
+                <p class="text-xl">The perfect place to work, relax, or meet friends</p>
+                <button class="mt-6 bg-amber-600 hover:bg-amber-700 text-white px-6 py-3 rounded-full font-semibold transition">Visit Us</button>
+            </div>
+        </div>
+        
+        <!-- Slideshow Controls -->
+        <button id="prevSlide" class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-30 text-white p-2 rounded-full">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="nextSlide" class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black bg-opacity-30 text-white p-2 rounded-full">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        
+        <!-- Slide Indicators -->
+        <div class="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            <button class="slide-indicator w-3 h-3 rounded-full bg-white bg-opacity-70"></button>
+            <button class="slide-indicator w-3 h-3 rounded-full bg-white bg-opacity-30"></button>
+            <button class="slide-indicator w-3 h-3 rounded-full bg-white bg-opacity-30"></button>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12 text-amber-900">Our Coffee Selection</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Product Card 1 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden border border-amber-100">
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1544787219-7f47ccb76574?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')"></div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">Espresso</h3>
+                        <p class="text-amber-700 mb-4">Rich and bold, our signature espresso is the perfect foundation for any coffee drink.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-800 font-bold text-lg">$3.50</span>
+                            <div class="flex space-x-2">
+                                <button class="view-detail-btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded transition" data-product="1">View Detail</button>
+                                <button class="add-to-cart-btn bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition" data-product="1">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Card 2 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden border border-amber-100">
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1561047029-3000c68339ca?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')"></div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">Cappuccino</h3>
+                        <p class="text-amber-700 mb-4">Perfectly balanced with equal parts espresso, steamed milk, and foam.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-800 font-bold text-lg">$4.25</span>
+                            <div class="flex space-x-2">
+                                <button class="view-detail-btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded transition" data-product="2">View Detail</button>
+                                <button class="add-to-cart-btn bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition" data-product="2">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Card 3 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden border border-amber-100">
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1572442388796-11668a67e53d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')"></div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">Latte</h3>
+                        <p class="text-amber-700 mb-4">Smooth and creamy with espresso and steamed milk, topped with a light foam.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-800 font-bold text-lg">$4.50</span>
+                            <div class="flex space-x-2">
+                                <button class="view-detail-btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded transition" data-product="3">View Detail</button>
+                                <button class="add-to-cart-btn bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition" data-product="3">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Card 4 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden border border-amber-100">
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1570194065650-2f276f46e1bb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')"></div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">Mocha</h3>
+                        <p class="text-amber-700 mb-4">The perfect blend of rich chocolate, espresso, and steamed milk.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-800 font-bold text-lg">$5.00</span>
+                            <div class="flex space-x-2">
+                                <button class="view-detail-btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded transition" data-product="4">View Detail</button>
+                                <button class="add-to-cart-btn bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition" data-product="4">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Card 5 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden border border-amber-100">
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1517701604599-bb29b565090c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')"></div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">Cold Brew</h3>
+                        <p class="text-amber-700 mb-4">Smooth and refreshing, steeped for 16 hours for maximum flavor.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-800 font-bold text-lg">$4.75</span>
+                            <div class="flex space-x-2">
+                                <button class="view-detail-btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded transition" data-product="5">View Detail</button>
+                                <button class="add-to-cart-btn bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition" data-product="5">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product Card 6 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden border border-amber-100">
+                    <div class="h-48 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1599599810696-b5bafc1b80b7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1770&q=80')"></div>
+                    <div class="p-6">
+                        <h3 class="text-xl font-bold text-amber-900 mb-2">Americano</h3>
+                        <p class="text-amber-700 mb-4">Bold espresso diluted with hot water for a rich, smooth flavor.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-amber-800 font-bold text-lg">$3.75</span>
+                            <div class="flex space-x-2">
+                                <button class="view-detail-btn bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded transition" data-product="6">View Detail</button>
+                                <button class="add-to-cart-btn bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition" data-product="6">Add to Cart</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Detail Modal -->
+    <div id="productModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 overflow-hidden">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="modalProductName" class="text-2xl font-bold text-amber-900">Product Name</h3>
+                    <button id="closeModal" class="text-amber-700 hover:text-amber-900">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <img id="modalProductImage" src="" alt="" class="w-full h-48 object-cover rounded mb-4">
+                <p id="modalProductDescription" class="text-amber-700 mb-4">Product description will appear here.</p>
+                <div class="flex justify-between items-center">
+                    <span id="modalProductPrice" class="text-amber-800 font-bold text-xl">$0.00</span>
+                    <button id="modalAddToCart" class="bg-amber-800 hover:bg-amber-900 text-white px-4 py-2 rounded transition">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-amber-900">Your Cart</h3>
+                    <button id="closeCartModal" class="text-amber-700 hover:text-amber-900">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <div id="cartItems" class="mb-6">
+                    <!-- Cart items will be dynamically added here -->
+                </div>
+                
+                <div class="border-t pt-4">
+                    <div class="flex justify-between mb-4">
+                        <span class="font-semibold">Total:</span>
+                        <span id="cartTotal" class="font-bold text-amber-800">$0.00</span>
+                    </div>
+                    
+                    <button id="checkoutButton" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-lg font-semibold transition">Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Form Modal -->
+    <div id="checkoutModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-amber-900">Checkout</h3>
+                    <button id="closeCheckoutModal" class="text-amber-700 hover:text-amber-900">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form id="checkoutForm">
+                    <div class="mb-4">
+                        <label for="fullName" class="block text-amber-800 font-semibold mb-2">Full Name</label>
+                        <input type="text" id="fullName" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="email" class="block text-amber-800 font-semibold mb-2">Email Address</label>
+                        <input type="email" id="email" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" required>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="address" class="block text-amber-800 font-semibold mb-2">Delivery Address</label>
+                        <textarea id="address" rows="3" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" required></textarea>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label for="phone" class="block text-amber-800 font-semibold mb-2">Phone Number</label>
+                        <input type="tel" id="phone" class="w-full px-4 py-2 border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" required>
+                    </div>
+                    
+                    <div class="border-t pt-4 mb-4">
+                        <div class="flex justify-between mb-2">
+                            <span>Order Total:</span>
+                            <span id="checkoutTotal" class="font-bold text-amber-800">$0.00</span>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white py-3 rounded-lg font-semibold transition">Place Order</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Success Modal -->
+    <div id="orderSuccessModal" class="modal fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+            <div class="p-6 text-center">
+                <div class="text-green-500 text-5xl mb-4">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-amber-900 mb-2">Order Placed Successfully!</h3>
+                <p class="text-amber-700 mb-6">Thank you for your order. We'll prepare your drinks and contact you shortly.</p>
+                <button id="closeSuccessModal" class="bg-amber-600 hover:bg-amber-700 text-white px-6 py-2 rounded-lg font-semibold transition">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="coffee-gradient text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Brew & Bean</h3>
+                    <p class="mb-4">Crafting the perfect cup of coffee since 2010. We source our beans from sustainable farms around the world.</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-white hover:text-amber-200"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-white hover:text-amber-200"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-white hover:text-amber-200"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Contact Us</h3>
+                    <div class="space-y-2">
+                        <p><i class="fas fa-map-marker-alt mr-2"></i> 123 Coffee Street, Brew City</p>
+                        <p><i class="fas fa-phone mr-2"></i> (555) 123-4567</p>
+                        <p><i class="fas fa-envelope mr-2"></i> info@brewandbean.com</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-bold mb-4">Opening Hours</h3>
+                    <div class="space-y-2">
+                        <p>Monday - Friday: 7:00 AM - 8:00 PM</p>
+                        <p>Saturday - Sunday: 8:00 AM - 6:00 PM</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-amber-600 mt-8 pt-8 text-center">
+                <p>&copy; 2023 Brew & Bean Coffee Shop. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="./data.js">
+        
+    </script>
+</body>
+</html>
